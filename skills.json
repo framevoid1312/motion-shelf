@@ -187,6 +187,61 @@
   }
  },
  {
+  "kind": "blender to seedance",
+  "name": "Blender Claymation",
+  "what": "One line in, a ~20-second stop-motion clay film out: Claude builds a tabletop miniature and a lumpy clay puppet in Python, animates on twos at 12 fps with hand-made boil, renders in Cycles and hands you the mp4.",
+  "tags": [
+   "angrypenguinpng/blender-claymation-skill"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/angrypenguinpng/blender-claymation-skill"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Blender Skills (94)",
+  "what": "94 specialist skills that run straight in Blender over MCP: blockout, modelling, geometry nodes, materials, lighting, rigging, animation and export. A whole technical-art team as one pack.",
+  "tags": [
+   "arjun988/blender-skills"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/arjun988/blender-skills"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "blender-skill (rigging + export)",
+  "what": "Headless Blender scripting for rigging, animating, fixing pivots and weight paint, and exporting FBX/glTF for game engines, plus a multi-instance Blender MCP bridge that updates itself.",
+  "tags": [
+   "6xvl/blender-skill"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/6xvl/blender-skill"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Blender MCP Skill (official extension)",
+  "what": "Lets Claude run Python inside the Blender you have open, through the official Blender Lab MCP extension, with no MCP server to register. Inspect the scene, run operators, check results with renders.",
+  "tags": [
+   "AndreiFlau/blender-mcp-skill"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/AndreiFlau/blender-mcp-skill"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Blender Motion State Inspection",
+  "what": "The most-installed Claude Blender skill: checks rigs, poses, retargeting, ground contact and facing direction from real scene data, not just screenshots. For when a character slides, twists or floats.",
+  "tags": [
+   "affaan-m/ECC"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/affaan-m/ECC"
+  }
+ },
+ {
   "kind": "ui motion",
   "name": "Thinking sphere",
   "what": "A dot sphere that breathes while the AI thinks, then bursts into the answer. Drag to spin it.",
