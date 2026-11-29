@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo reveal — motion clone</title>
+<style>
+@font-face{font-family:"Clone Sans";font-weight:700;font-style:normal;src:url(data:font/woff2;base64,__F700__) format("woff2")}
+@font-face{font-family:"Clone Sans";font-weight:400;font-style:normal;src:url(data:font/woff2;base64,__F400__) format("woff2")}
+:root{--paper:#fff;--ink:#000;--tag:#b5b5b5;--chrome:#8a8a8a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Clone Sans",system-ui,sans-serif}
+#fit{position:relative;flex:none}
+#stage{position:absolute;left:0;top:0;width:1440px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden}
+#lockup{position:absolute;inset:0;transform-origin:720px 597px;will-change:transform}
+#mark{position:absolute;left:0;top:0;width:1440px;height:1080px;overflow:visible}
+.line{position:absolute;white-space:nowrap;font-weight:700;font-size:__FS__px;line-height:1;color:var(--ink);letter-spacing:var(--track,0em)}
+.line span{display:inline-block;will-change:transform,opacity,filter}
+#tag{position:absolute;left:0;width:1440px;top:__TAGY__px;text-align:center;font-weight:400;font-size:14px;line-height:30px;color:var(--tag);opacity:0}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;font:500 12px/1 ui-monospace,Menlo,monospace;color:var(--chrome);opacity:.0;transition:opacity .25s}
+body:hover #bar,#bar:focus-within{opacity:1}
+#bar button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:6px 12px;cursor:pointer}
+#bar button:focus-visible,#bar input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#bar input{width:min(46vw,420px);accent-color:#000}
+#bar output{min-width:9ch;font-variant-numeric:tabular-nums}
+body.capture #bar{display:none}
+</style>
+</head>
+<body>
+<div id="fit">
+  <div id="stage">
+    <div id="lockup">
+      <div class="line" id="l1"></div>
+      <div class="line" id="l2"></div>
+      <svg id="mark" viewBox="0 0 1440 1080" aria-hidden="true">
+        <defs><clipPath id="disc"><circle r="113.6"/></clipPath></defs>
+        <g id="icon">
+          <circle r="113.6" fill="var(--ink)"/>
+          <g fill="var(--paper)">
+            <path id="dog"/>
+            <circle class="bub" r="9.9"/><circle class="bub" r="9.9"/><circle class="bub" r="9.9"/>
+          </g>
+          <ellipse id="eye" fill="var(--ink)"/>
+          <path id="lid" fill="none" stroke="var(--ink)" stroke-width="2.7" stroke-linecap="round"/>
+          <path id="lid2" fill="none" stroke="var(--ink)" stroke-width="2.7" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div id="tag"></div>
+  </div>
+</div>
+<div id="bar">
+  <button id="pp" type="button" aria-label="Play or pause">pause</button>
+  <input id="scrub" type="range" min="0" max="142" step="1" value="0" aria-label="Frame">
+  <output id="out">f000</output>
+</div>
+
+<script>
+/* ───────── swap these for your own brand ───────── */
+const CONFIG = {
+  line1: "Your",
+  line2: "Studio",
+  tagline: "Swap in your mark, name and tagline.",
+  loop: true
+};
+/* ───────────────────────────────────────────────── */
+
+const FPS = 30, FRAMES = 143, DUR = FRAMES / FPS;
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const prog = (f, a, b) => clamp((f - a) / (b - a));
+const inOut = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+const outP = (t, p = 3) => 1 - Math.pow(1 - t, p);
+
+function bezier(x1, y1, x2, y2) {            // CSS-style cubic-bezier, solved by bisection
+  const B = (a, b, t) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 28; i++) { t = (lo + hi) / 2; (B(x1, x2, t) < x) ? lo = t : hi = t; }
+    return B(y1, y2, t);
+  };
+}
+
+/* measured from the reference, frame by frame */
+const SLIDE = { from: 37.24, to: 62.98, dx: -199.6, ease: bezier(.884, .006, .177, .96) };
+const SCALE = __SCALE__;
+const scaleAt = f => { const i = clamp(f, 0, FRAMES - 1), a = Math.floor(i), b = Math.min(FRAMES - 1, a + 1); return lerp(SCALE[a], SCALE[b], i - a); };
+
+/* letters: [start frame, opaque-by frame], listed from the LAST letter backwards */
+const L1 = [[43, 64.5], [50, 65], [51, 65], [52, 64]];
+const L2 = [[43.3, 63], [48, 59.5], [49, 66], [53, 64], [55, 63.5], [55, 64.5]];
+const LETTER_DX = -30, LETTER_TRAVEL = 12;
+
+/* icon rig: one turn value c (1 = facing right, -1 = facing left) drives everything */
+const TURNS = [[0.2, 7.8, 1, -1], [20.2, 27.8, -1, 1]];
+/* traced per frame from the reference: how far the head sinks (+) and rebounds (-), and where the snout tip sits */
+const DIP = [0.0, 1.0, 9.0, 16.0, 21.0, 19.0, 12.0, 1.0, -5.0, -9.0, -11.0, -11.0, -10.0, -9.0, -7.0, -5.0, -3.0, -2.0, -1.0, 0.0, 0.0, 2.0, 9.0, 16.0, 21.0, 20.0, 12.0, 2.0, -5.0, -9.0, -11.0, -11.0, -10.0, -9.0, -7.0, -5.0, -4.0, -2.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0, -0.3, 2.6, 5.4, 8.0, 10.9, 12.7, 14.5, 15.2, 13.8, 12.5, 10.0, 6.5, 2.8, 0.2, -1.6, -2.5, -2.5, -3.0, -2.9, -1.7, -1.2, -1.4, -0.2];
+const TIP = [61, 59, 54, 49, 0, -41, -47, -54, -54, -53, -51, -49, -49, -48, -48, -48, -48, -48, -49, -49, -49, -48, -44, -40, 0, 51, 58, 64, 64, 63, 62, 60, 59, 59, 58, 58, 59, 59, 60, 60, 61, 61, 60, 60];
+const table = (T, f, rest) => {             // Catmull-Rom through the traced frames
+  const n = T.length, g = i => i < 0 ? T[0] : i >= n ? rest : T[i];
+  const a = Math.floor(f), t = f - a, p0 = g(a - 1), p1 = g(a), p2 = g(a + 1), p3 = g(a + 2);
+  return .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+};
+const BLINKS = [[0.4, 2, 6.4, 8], [20.4, 22, 26, 27.6], [46.4, 48, 58, 59.6]];
+const BRACE = { in: [46.5, 52.5], out: [57.5, 61.5] };          // lean + bubbles bunch during the slide
+const BUB = [{ a: 64, r: 67 }, { a: 37.5, r: 71 }, { a: 10.4, r: 61 }];
+
+function headC(f) {
+  let c = 1;
+  for (const [a, b, from, to] of TURNS) if (f >= a) c = Math.cos(lerp(from > 0 ? 0 : Math.PI, to > 0 ? 0 : Math.PI, inOut(prog(f, a, b))) );
+  return c;
+}
+// turn 2 goes left→right: sweep the angle back from π to 0 (handled by the lerp above)
+function brace(f) { return f < BRACE.out[0] ? inOut(prog(f, ...BRACE.in)) : 1 - inOut(prog(f, ...BRACE.out)); }
+function drag(f) {                      // bubbles trail the slide, bunch up, then release
+  if (f < 52) return 1.05 * inOut(prog(f, 46.5, 52));
+  if (f < 57.5) return lerp(1.05, .62, inOut(prog(f, 52, 57.5)));
+  return .62 * (1 - inOut(prog(f, 57.5, 60.5)));
+}
+function eyeOpen(f) {
+  let o = 1;
+  for (const [a, b, c, d] of BLINKS) if (f >= a && f <= d) o = f < b ? 1 - prog(f, a, b) : f > c ? prog(f, c, d) : 0;
+  return o;
+}
+
+/* bubbles follow the head on a spring; simulated once at fixed steps so every frame is a pure function of time */
+/* the dog: outlines traced from the storyboard (profile pose 0 and front pose 4), resampled point-for-point
+   so the head can turn through every in-between instead of swapping drawings */
+const DOG = __DOG__;
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const MIRROR = 7;                            // facing left is the profile art flipped about x = 3.5
+function pose(f) {
+  const c = headC(f), q = brace(f), lean = 15 * q, tip = table(TIP, f, 61);
+  const sgn = tip >= 0 ? 1 : -1;
+  const reach = tip >= 0 ? (tip - 46) / 15 : (-tip - 35) / 13.5;      // 1 = muzzle at rest length, >1 = pushed out on arrival
+  return { c, q, lean, sgn, reach, face: Math.pow(1 - clamp(reach / .8), 1.3), dip: table(DIP, f, 0),   // face: 0 = profile, 1 = facing us
+           hx: 6 * c + lean, hy: -20 + table(DIP, f, 0),
+           ix: 725.6 + SLIDE.dx * SLIDE.ease(prog(f, SLIDE.from, SLIDE.to)) };
+}
+
+const SUB = 16, SPRING = [];
+(function simulate() {
+  const dt = 1 / (FPS * SUB), w = [18, 17, 16], z = [.40, .38, .36];
+  const x = [1, 1, 1], v = [0, 0, 0];
+  for (let i = 0; i <= FRAMES * SUB; i++) {
+    const f = i / SUB;
+    const target = headC(f) - drag(f);
+    SPRING.push(x.slice());
+    for (let k = 0; k < 3; k++) {
+      const acc = w[k] * w[k] * (target - x[k]) - 2 * z[k] * w[k] * v[k];
+      v[k] += acc * dt; x[k] += v[k] * dt;
+    }
+  }
+})();
+/* ear: a damped pendulum. Sideways acceleration of its root makes the lobe lag, swing out and settle. */
+const EAR = [];
+(function simulateEar() {
+  const dt = 1 / (FPS * SUB), W = 15.5, Z = .2, DEG = 180 / Math.PI, P = { len: DOG.len };
+  const root = i => { const p = pose(i / SUB); return p.ix + p.lean + MIRROR / 2 + (DOG.pivP[0] - MIRROR / 2) * p.c; };
+  let s = 0, v = 0, prev = root(-1), cur = root(0);
+  for (let i = 0; i <= (FRAMES + 30) * SUB; i++) {
+    const next = root(i + 1), ax = (next - 2 * cur + prev) / (dt * dt);
+    EAR.push(s);
+    v += (-W * W * s - 2 * Z * W * v - .34 * ax / P.len * DEG) * dt; s += v * dt;
+    prev = cur; cur = next;
+  }
+})();
+function earAt(f) { const i = clamp(f * SUB, 0, EAR.length - 2), a = Math.floor(i); return lerp(EAR[a], EAR[a + 1], i - a); }
+/* an ear can swing away from the neck freely but only presses a little into it */
+const earClamp = (deg, away) => deg * away > 0 ? 24 * Math.tanh(deg / 24) : 5 * Math.tanh(deg / 5);
+
+function springAt(f) {
+  const i = clamp(f * SUB, 0, FRAMES * SUB - 1), a = Math.floor(i), t = i - a;
+  return SPRING[a].map((v, k) => lerp(v, SPRING[a + 1][k], t));
+}
+
+/* build the wordmark */
+function buildLine(el, text) {
+  el.textContent = "";
+  return [...text].map(ch => { const s = document.createElement("span"); s.textContent = ch; el.appendChild(s); return s; });
+}
+const l1 = $("#l1"), l2 = $("#l2");
+const s1 = buildLine(l1, CONFIG.line1), s2 = buildLine(l2, CONFIG.line2);
+$("#tag").textContent = CONFIG.tagline;
+/* measured block: left ink edge 710, baselines 508 and 618.3 */
+l1.style.cssText = "left:__L1X__px;top:__L1Y__px;--track:__TRACK__em";
+l2.style.cssText = "left:__L2X__px;top:__L2Y__px;--track:__TRACK__em";
+
+const icon = $("#icon"), dog = $("#dog"), eye = $("#eye"), lid = $("#lid"), lid2 = $("#lid2"), lockup = $("#lockup"), tag = $("#tag");
+const bubs = [...document.querySelectorAll(".bub")];
+
+function letters(spans, table, f) {
+  const n = spans.length;
+  for (let i = 0; i < n; i++) {
+    const k = n - 1 - i;                                   // index from the right
+    const [a, b] = table[Math.min(k, table.length - 1)];
+    const lead = 1;
+    const o = Math.pow(prog(f, a, b), k === 0 ? .95 : 1.25);
+    const m = outP(prog(f, a - 1, a - 1 + LETTER_TRAVEL * lead), k === 0 ? 2 : 3);
+    const st = spans[i].style;
+    st.opacity = o.toFixed(4);
+    const sx = k === 0 ? 1 + .4 * (1 - inOut(prog(f, a + 3, a + 12))) : 1;      // the leading letter arrives stretched, as in the reference
+    st.transformOrigin = "100% 50%";
+    st.transform = `translate3d(${(LETTER_DX * (1 - m) * (k === 0 ? .8 : 1)).toFixed(2)}px,0,0) scaleX(${sx.toFixed(4)})`;
+    const blur = 3.2 * (1 - m);
+    st.filter = blur > .05 ? `blur(${blur.toFixed(2)}px)` : "none";
+  }
+}
+
+function seek(t) {
+  const f = clamp(t, 0, DUR - 1e-6) * FPS;
+
+  // lockup: slow pull-back traced from the reference
+  lockup.style.transform = `scale(${scaleAt(f).toFixed(5)})`;
+
+  const p = pose(f), { q, lean, sgn, dip } = p;
+  icon.setAttribute("transform", `translate(${p.ix.toFixed(2)} 525)`);
+  const n = v => v.toFixed(1), swing = earAt(f) + 8 * q;
+
+  // blend the two traced outlines by how far the head has turned toward us
+  const D = DOG, tf = clamp(p.face), u = 1 - tf;
+  const km = p.reach > 1 ? 1 + (p.reach - 1) * .25 : 1, xm = 36;       // muzzle pushes out a touch on arrival
+  const degL = earClamp(-swing * sgn, 1), degR = earClamp(-swing * sgn, -1);
+  const pivL = [u * D.pivP[0] + tf * D.pivL[0], u * D.pivP[1] + tf * D.pivL[1]];
+  const bend = (x, y, w, piv, deg) => {
+    if (!w) return [x, y];
+    const a = deg * w * Math.PI / 180, dx = x - piv[0], dy = y - piv[1], cs = Math.cos(a), sn = Math.sin(a);
+    return [piv[0] + dx * cs - dy * sn, piv[1] + dx * sn + dy * cs];
+  };
+  const place = (x, y, k) => {                                         // k: 1 = moves with the head, 0 = fixed neck base
+    if (x > xm) x = xm + (x - xm) * km;
+    x += lean * sgn * k; y += dip * k;
+    return [sgn > 0 ? x : MIRROR - x, y];
+  };
+  let d = "M";
+  for (let i = 0; i < D.P.length; i++) {
+    let x = u * D.P[i][0] + tf * D.F[i][0], y = u * D.P[i][1] + tf * D.F[i][1];
+    [x, y] = bend(x, y, u * D.wp[i] + tf * D.wl[i], pivL, degL);
+    [x, y] = bend(x, y, tf * D.wr[i], D.pivR, degR);
+    [x, y] = place(x, y, u * D.kp[i] + tf * D.kf[i]);
+    d += (i ? "L" : "") + n(x) + " " + n(y);
+  }
+  d += "Z";
+  const ns = clamp((tf - .45) / .45);                                   // the face-on nose grows in as the muzzle turns toward us
+  if (ns > .02) d += "M" + D.nose.map(v => { const q2 = place(D.noseC[0] + (v[0] - D.noseC[0]) * ns, D.noseC[1] + (v[1] - D.noseC[1]) * ns, 1); return n(q2[0]) + " " + n(q2[1]); }).join("L") + "Z";
+  dog.setAttribute("d", d);
+
+  // eyes: the near one slides round to the front, the far one comes into view as the head turns
+  const open = eyeOpen(f), shut = open < .4 || tf > .3, h = 5 * (shut ? 1 - Math.min(open, .4) / .4 * (tf > .3 ? 0 : 1) : 0);
+  const [ex, ey] = place(u * D.eye[0] + tf * D.eyeR[0], u * D.eye[1] + tf * D.eyeR[1], 1), r = D.eye[2];
+  eye.setAttribute("cx", n(ex)); eye.setAttribute("cy", n(ey));
+  eye.setAttribute("rx", shut ? 0 : n(r * (1 + .12 * (1 - open)))); eye.setAttribute("ry", n(Math.max(2.2, r * open)));
+  const arc = (x, y, hw) => `M${n(x - hw)} ${n(y + 2)} Q${n(x)} ${n(y + 2 - 2 * h)} ${n(x + hw)} ${n(y + 2)}`;
+  lid.setAttribute("d", shut ? arc(ex, ey, 8 + 2 * tf) : "");
+  const far = clamp((tf - .3) / .5);
+  const [fx, fy] = place(lerp(D.eye[0] - 22, D.eyeL[0], far), u * D.eye[1] + tf * D.eyeL[1], 1);
+  lid2.setAttribute("d", far > .05 ? arc(fx, fy, (8 + 2 * tf) * far) : "");
+
+  // the three dots trail the head on their own springs
+  const sp = springAt(f);
+  bubs.forEach((b, k) => {
+    const ang = (-BUB[k].a * sp[k] + 14 * q) * Math.PI / 180;
+    b.setAttribute("cx", n(p.hx + BUB[k].r * Math.sin(ang)));
+    b.setAttribute("cy", n(p.hy + 3 - BUB[k].r * Math.cos(ang)));
+  });
+
+  // wordmark + tagline
+  letters(s1, L1, f); letters(s2, L2, f);
+  tag.style.opacity = outP(prog(f, 60.8, 85.1), 2).toFixed(4);
+}
+window.seek = seek; window.DURATION = DUR; window.FPS = FPS;
+
+/* fit stage to the window */
+const fitEl = $("#fit"), stage = $("#stage");
+function fit() {
+  const k = Math.min(innerWidth / 1440, innerHeight / 1080);
+  fitEl.style.width = 1440 * k + "px"; fitEl.style.height = 1080 * k + "px";
+  stage.style.transform = `scale(${k})`;
+}
+addEventListener("resize", fit); fit();
+
+/* playback (rendering never uses this clock; it calls seek) */
+const capture = new URLSearchParams(location.search).has("capture");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let playing = !capture && !still, t0 = 0, cur = 0;
+const scrub = $("#scrub"), out = $("#out"), pp = $("#pp");
+function show(t) { cur = t; seek(t); const fr = Math.min(FRAMES - 1, Math.floor(t * FPS + 1e-6)); scrub.value = fr; out.textContent = "f" + String(fr).padStart(3, "0"); }
+function tick(now) {
+  if (playing) {
+    let t = (now - t0) / 1000;
+    if (t >= DUR + .9) { if (CONFIG.loop) { t0 = now; t = 0; } else { playing = false; pp.textContent = "play"; } }
+    show(Math.min(t, DUR - 1e-4));
+  }
+  requestAnimationFrame(tick);
+}
+function setPlaying(p) { playing = p; pp.textContent = p ? "pause" : "play"; if (p) t0 = performance.now() - (cur >= DUR - .01 ? 0 : cur) * 1000; }
+pp.onclick = () => setPlaying(!playing);
+scrub.oninput = () => { setPlaying(false); show(scrub.value / FPS); };
+addEventListener("keydown", e => {
+  if (e.target === scrub) return;
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  if (e.code === "ArrowRight") { setPlaying(false); show(Math.min(DUR - 1e-4, cur + 1 / FPS)); }
+  if (e.code === "ArrowLeft") { setPlaying(false); show(Math.max(0, cur - 1 / FPS)); }
+});
+if (capture) document.body.classList.add("capture");
+function kern(spans, weight, size) {         // letters are separate boxes, so restore the font's pair kerning by hand
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = `${weight} ${size}px "Clone Sans"`;
+  const w = s => ctx.measureText(s).width;
+  for (let i = 1; i < spans.length; i++) {
+    const a = spans[i - 1].textContent, b = spans[i].textContent;
+    spans[i].style.marginLeft = (w(a + b) - w(a) - w(b)).toFixed(2) + "px";
+  }
+}
+document.fonts.ready.then(() => {
+  const size = parseFloat(getComputedStyle(l1).fontSize);
+  kern(s1, 700, size); kern(s2, 700, size);
+  window.READY = true;
+  if (still) { show(DUR - 1e-4); pp.textContent = "play"; }
+  else { show(0); t0 = performance.now(); }
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>
