@@ -242,6 +242,28 @@
   }
  },
  {
+  "kind": "blender to seedance",
+  "name": "blenderwright (blend-ai)",
+  "what": "Blender MCP server, 108 tools, with expert prompts, workflows, visual feedback and mesh checks.",
+  "tags": [
+   "MIT"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/HoldMyBeer-gg/blenderwright"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "AI Film Pipeline (cinema-worldbuilder)",
+  "what": "Director, image-prompt, Seedance-prompt (cinema-worldbuilder) and QA skills for whole AI films in Higgsfield.",
+  "tags": [
+   "MIT"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/Gregory-Esman/ai-film-pipeline"
+  }
+ },
+ {
   "kind": "ui motion",
   "name": "Thinking sphere",
   "what": "A dot sphere that breathes while the AI thinks, then bursts into the answer. Drag to spin it.",
