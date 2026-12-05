@@ -1,0 +1,187 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+const q=new URLSearchParams(location.search);
+const W=+(q.get('w')||1080),H=+(q.get('h')||1920);
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:q.has('alpha')});if(q.has('alpha'))R.setClearColor(0x000000,0);
+R.setSize(W,H);R.setPixelRatio(1);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+R.outputColorSpace=THREE.SRGBColorSpace;document.body.append(R.domElement);
+const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(35,W/H,0.05,5000);
+const add=THREE.AdditiveBlending;
+
+// ---------- sky (screen-space gradient) ----------
+const skyMat=new THREE.ShaderMaterial({toneMapped:false,depthWrite:false,depthTest:false,uniforms:{
+  stops:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,.5),new THREE.Vector4(0,0,0,1)]}},
+  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy*2.,0.9999,1.);}`,
+  fragmentShader:`uniform vec4 stops[3];varying vec2 v;void main(){float y=1.-v.y;vec3 c;
+   if(y<stops[1].w)c=mix(stops[0].rgb,stops[1].rgb,smoothstep(stops[0].w,stops[1].w,y));
+   else c=mix(stops[1].rgb,stops[2].rgb,smoothstep(stops[1].w,stops[2].w,y));gl_FragColor=vec4(c,1.);}`});
+const sky=new THREE.Mesh(new THREE.PlaneGeometry(1,1),skyMat);sky.frustumCulled=false;sky.renderOrder=-10;S.add(sky);
+
+// ---------- stars ----------
+{const g=new THREE.BufferGeometry(),n=900,p=new Float32Array(n*3);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<n;i++){const th=r()*Math.PI*2,ph=Math.acos(r()*1.6-0.6);p.set([1500*Math.sin(ph)*Math.cos(th),1500*Math.cos(ph),1500*Math.sin(ph)*Math.sin(th)],i*3);}
+ g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ var stars=new THREE.Group();stars.renderOrder=-5;S.add(stars);
+ stars.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xaab4ff,size:2.2,sizeAttenuation:false,transparent:true,opacity:.95,depthWrite:false})));
+ const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,0,32,32,6);gr.addColorStop(0,'#fff');gr.addColorStop(1,'rgba(160,180,255,0)');
+ x.fillStyle=gr;x.fillRect(0,0,64,64);x.strokeStyle='rgba(190,205,255,.85)';x.lineWidth=1.4;x.beginPath();x.moveTo(32,8);x.lineTo(32,56);x.moveTo(8,32);x.lineTo(56,32);x.stroke();
+ const g2=new THREE.BufferGeometry(),p2=new Float32Array(160*3);for(let i=0;i<160;i++){const th=r()*Math.PI*2,ph=Math.acos(r()*1.4-0.4);p2.set([1400*Math.sin(ph)*Math.cos(th),1400*Math.cos(ph),1400*Math.sin(ph)*Math.sin(th)],i*3);}
+ g2.setAttribute('position',new THREE.BufferAttribute(p2,3));const tx=new THREE.CanvasTexture(c);
+ stars.add(new THREE.Points(g2,new THREE.PointsMaterial({map:tx,size:13,sizeAttenuation:false,transparent:true,blending:add,depthWrite:false})));}
+
+// ---------- lights ----------
+const hemi=new THREE.HemisphereLight(0x8a7dff,0x200a40,1.4);S.add(hemi);
+const key=new THREE.DirectionalLight(0xd8d0ff,1.6);key.position.set(-3,6,4);S.add(key);
+const under=new THREE.PointLight(0xc9b6ff,0,40,1.5);S.add(under);
+
+// ---------- saucer ----------
+const ufo=new THREE.Group();S.add(ufo);
+const hull=new THREE.MeshStandardMaterial({color:0xb9b6d8,metalness:.55,roughness:.32});
+{ // profile (x=radius,y=height); built top->bottom
+ const P=[[0,.44],[.35,.43],[.6,.38],[.8,.32],[1.25,.24],[1.9,.1],[2.25,.03],[2.32,0],[2.25,-.05],[1.9,-.13],[1.5,-.2],[1.15,-.26],[1.04,-.3],[1.0,-.36],[0,-.36]]
+   .map(([x,y])=>new THREE.Vector2(x,y));
+ const g=new THREE.LatheGeometry(P.reverse(),128);ufo.add(new THREE.Mesh(g,hull));
+ // dark slot windows on upper hull
+ const slotM=new THREE.MeshStandardMaterial({color:0x1a1630,metalness:.2,roughness:.6});
+ for(let i=0;i<2;i++){const a=i*Math.PI+.9;const t=new THREE.Mesh(new THREE.TorusGeometry(1.25,.04,6,60,1.25),slotM);
+  t.rotation.x=Math.PI/2;t.rotation.z=a;t.position.y=.275;t.scale.set(1,1,.6);ufo.add(t);}
+ // rim seam
+ const seam=new THREE.Mesh(new THREE.TorusGeometry(2.3,.018,6,160),new THREE.MeshStandardMaterial({color:0x2a2448,roughness:.5}));
+ seam.rotation.x=Math.PI/2;seam.position.y=-.01;ufo.add(seam);
+ // underside step rings
+ for(const [r,y] of []){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.025,6,128),hull);t.rotation.x=Math.PI/2;t.position.y=y;ufo.add(t);}
+}
+// underside panels (16:9 reference): raised bands + radial seams, slightly lighter than the hull
+const panels=new THREE.Group();ufo.add(panels);
+{const bandM=new THREE.MeshStandardMaterial({color:0x9fb0ff,metalness:.3,roughness:.6,emissive:0x2a3a90,emissiveIntensity:.2});
+ const seamM=new THREE.MeshStandardMaterial({color:0x7488d8,metalness:.3,roughness:.7});
+ for(const [r,y,tb] of [[1.22,-.27,.035],[1.72,-.17,.03]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,tb,10,160),bandM);t.rotation.x=Math.PI/2;t.position.y=y;panels.add(t);}
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.025),seamM);
+  b.position.set(Math.cos(a)*1.47,-.225,Math.sin(a)*1.47);b.rotation.y=-a;b.rotation.z=.18;panels.add(b);}}
+// emitter: recess + turbine + core
+const emit=new THREE.Group();emit.position.y=-.39;ufo.add(emit);
+const coreMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});
+const core=new THREE.Mesh(new THREE.CircleGeometry(1.0,64),coreMat);core.rotation.x=Math.PI/2;emit.add(core);
+const bladeMat=new THREE.MeshStandardMaterial({color:0xb8a8ff,emissive:0x6a50d0,emissiveIntensity:1,metalness:.3,roughness:.4});
+const turbine=new THREE.Group();emit.add(turbine);
+for(let i=0;i<18;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.78,.012,.13),bladeMat);
+ const a=i/18*Math.PI*2;b.position.set(Math.cos(a)*.55,-.02,Math.sin(a)*.55);b.rotation.y=-a;b.rotation.x=.55;turbine.add(b);}
+const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.08,32),new THREE.MeshStandardMaterial({color:0xe8e0ff,emissive:0x9080ff,emissiveIntensity:.6}));hub.position.y=-.05;turbine.add(hub);
+const lip=new THREE.Mesh(new THREE.TorusGeometry(1.02,.035,10,96),new THREE.MeshStandardMaterial({color:0x9c94d0,metalness:.6,roughness:.3}));lip.rotation.x=Math.PI/2;emit.add(lip);
+// glow sprite
+function radTex(stops){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,0,128,128,128);
+ for(const [o,col] of stops)g.addColorStop(o,col);x.fillStyle=g;x.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:radTex([[0,'rgba(255,255,255,1)'],[.25,'rgba(230,220,255,.9)'],[.5,'rgba(150,130,255,.35)'],[1,'rgba(80,60,255,0)']]),blending:add,depthWrite:false,depthTest:false}));
+glow.position.y=-.45;ufo.add(glow);
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:radTex([[0,'rgba(120,110,255,.55)'],[.5,'rgba(70,60,220,.25)'],[1,'rgba(40,30,160,0)']]),blending:add,depthWrite:false}));
+halo.renderOrder=-1;ufo.add(halo);
+
+// ---------- beam ----------
+const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add,side:THREE.DoubleSide,uniforms:{
+  top:{value:new THREE.Color(0xf4eeff)},bot:{value:new THREE.Color(0xd070ff)},k:{value:1},fade:{value:.22}},
+  vertexShader:`varying float vy;varying vec3 vn,vv;void main(){vy=uv.y;vec4 w=modelViewMatrix*vec4(position,1.);vv=normalize(-w.xyz);vn=normalize(normalMatrix*normal);gl_Position=projectionMatrix*w;}`,
+  fragmentShader:`uniform vec3 top,bot;uniform float k,fade;varying float vy;varying vec3 vn,vv;void main(){float f=abs(dot(vn,vv));float edge=smoothstep(0.05,0.55,f);
+   vec3 c=mix(bot,top,pow(vy,1.9));float a=edge*(0.42+0.4*vy)*k*0.6*smoothstep(0.0,fade,vy);gl_FragColor=vec4(c*a,a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`});
+const beam=new THREE.Group();S.add(beam);beam.renderOrder=2;
+const beamOuter=new THREE.Mesh(new THREE.CylinderGeometry(1.0,3.6,1,96,1,true),beamMat);beamOuter.renderOrder=2;beam.add(beamOuter);
+const beamInner=new THREE.Mesh(new THREE.CylinderGeometry(.6,2.2,1,96,1,true),beamMat.clone());beamInner.material.uniforms.k.value=.55;beam.add(beamInner);
+const rings=[];const ringMat=new THREE.MeshBasicMaterial({color:0xe6e0ff,transparent:true,opacity:.8,blending:add,depthWrite:false});const _rm=({color:0xe6e0ff,transparent:true,opacity:.8,blending:add,depthWrite:false});
+for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.011,6,200),ringMat.clone());S.add(r);rings.push(r);}
+
+// ---------- figure (silhouette card, spread-eagle, drawn with round strokes so joints merge) ----------
+const fig=new THREE.Group();fig.renderOrder=5;S.add(fig);
+{const figImg=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.src='fig_a.png';});
+ const mk=(blur)=>{const c=document.createElement('canvas');c.width=512;c.height=640;const x=c.getContext('2d');x.filter=`blur(${blur}px)`;x.drawImage(figImg,0,0);
+  // alphaMap reads the green channel: turn alpha into white
+  const d=x.getImageData(0,0,512,640);for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3];d.data[i]=d.data[i+1]=d.data[i+2]=a;d.data[i+3]=255;}x.putImageData(d,0,0);
+  return new THREE.CanvasTexture(c);};
+ const mat=t=>new THREE.MeshBasicMaterial({color:0x100a22,alphaMap:t,transparent:true,depthWrite:false});
+ const sharp=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.25),mat(mk(1.2)));sharp.renderOrder=5;fig.add(sharp);
+ const soft=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.25),mat(mk(13)));soft.renderOrder=6;fig.add(soft);}
+// ---------- planet (9:16) ----------
+const planet=new THREE.Group();S.add(planet);
+const PR=60;
+planet.add(new THREE.Mesh(new THREE.SphereGeometry(PR,720,360),new THREE.MeshStandardMaterial({color:0x0b0818,roughness:1})));
+const rimMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add,uniforms:{c:{value:new THREE.Color(0xd486ff)},k:{value:1}},
+ vertexShader:`varying vec3 vn,vv;void main(){vec4 w=modelViewMatrix*vec4(position,1.);vv=normalize(-w.xyz);vn=normalize(normalMatrix*normal);gl_Position=projectionMatrix*w;}`,
+ fragmentShader:`uniform vec3 c;uniform float k;varying vec3 vn,vv;void main(){float f=1.-abs(dot(vn,vv));float e=.846;float a=(f<e? smoothstep(.74,e,f)*.18 : .55*pow(1.-(f-e)/(1.-e),1.8))*k;gl_FragColor=vec4(c*a,a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`});
+const rim=new THREE.Mesh(new THREE.SphereGeometry(PR*1.012,720,360),rimMat);planet.add(rim);
+
+// ---------- field (16:9): ground, fence, creature ----------
+const field=new THREE.Group();S.add(field);
+{const g=new THREE.Mesh(new THREE.CircleGeometry(400,96),new THREE.MeshStandardMaterial({color:0x07071c,roughness:.95}));g.rotation.x=-Math.PI/2;field.add(g);
+ const fm=new THREE.MeshStandardMaterial({color:0x5a5aa8,roughness:.8,emissive:0x23235a,emissiveIntensity:.6});
+ const fence=new THREE.Group();field.add(fence);
+ for(let i=0;i<9;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.06,.55,.06),fm);p.position.set(i*.55,.27,0);fence.add(p);}
+ for(const y of [.2,.42]){const r=new THREE.Mesh(new THREE.BoxGeometry(4.5,.05,.03),fm);r.position.set(2.2,y,0);fence.add(r);}
+ fence.position.set(5.2,0,-1.5);fence.rotation.y=-.12;
+ const cm=new THREE.MeshStandardMaterial({color:0x4a4890,roughness:.9,emissive:0x1c1c48,emissiveIntensity:.6});const cr=new THREE.Group();field.add(cr);
+ const bd=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.5,4,12),cm);bd.rotation.z=Math.PI/2;bd.position.y=.38;cr.add(bd);
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),cm);hd.position.set(-.42,.52,0);cr.add(hd);
+ for(const [x,z] of [[-.22,.08],[-.22,-.08],[.22,.08],[.22,-.08]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.32),cm);l.position.set(x,.16,z);cr.add(l);}
+ cr.position.set(-4.6,0,1);cr.rotation.y=.3;}
+
+const pool=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:radTex([[0,'rgba(190,190,255,.9)'],[.35,'rgba(120,120,255,.45)'],[1,'rgba(40,40,200,0)']]),blending:add,transparent:true,depthWrite:false}));
+pool.rotation.x=-Math.PI/2;pool.material.depthTest=false;pool.renderOrder=1;S.add(pool);
+// ---------- pose ----------
+const V3=a=>new THREE.Vector3(...a);
+window.pose=p=>{
+ const st=p.sky;skyMat.uniforms.stops.value=st.map(([h,o])=>{const c=new THREE.Color().setStyle(h,THREE.LinearSRGBColorSpace);return new THREE.Vector4(c.r,c.g,c.b,o);});
+ stars.visible=!!p.stars;planet.visible=p.ground==='planet'||p.ground==='hill';field.visible=p.ground==='field'||p.ground==='hill';field.children[0].visible=p.ground==='field';if(p.props)field.children.slice(1).forEach((c,i)=>{const q=p.props[i];if(q){c.position.set(q[0],q[1],q[2]);c.rotation.y=q[3]||0;}});
+ if(p.planet){planet.position.set(...p.planet);}
+ hemi.color.set(p.hemi?.[0]??0x8a7dff);hemi.groundColor.set(p.hemi?.[1]??0x200a40);hemi.intensity=p.hemi?.[2]??1.4;
+ rimMat.uniforms.c.value.set(p.rim??0xd486ff);rimMat.uniforms.k.value=p.rimK??1;
+ ufo.position.set(...p.ufo.pos);{const o=p.ufo.o??1;ufo.visible=o>0.02;ufo.traverse(m=>{if(m.material&&m!==glow&&m!==halo){const tr=o<1;if(m.material.transparent!==tr){m.material.transparent=tr;m.material.needsUpdate=true;}m.material.opacity=o;}});}ufo.rotation.set(...(p.ufo.rot||[0,0,0]));ufo.scale.setScalar(p.ufo.s||1);
+ const uo=p.ufo.o??1;const g=(p.glow??0)*uo;glow.visible=g>0.01;glow.scale.setScalar(4.2*g*(p.glowS??1));glow.material.opacity=Math.min(1,g*g);
+ halo.material.color.set(p.haloCol??0xffffff);halo.visible=g>0.01;halo.material.opacity=Math.min(1,uo);halo.scale.setScalar((p.halo??7)*Math.max(g,.4));{const k=Math.min(1,g*g);coreMat.color.setRGB(0.14+0.84*k,0.17+0.78*k,0.45+0.53*k);}
+ turbine.rotation.y=p.spin||0;under.intensity=g*(p.under??30);under.color.set(p.underCol??0xc9b6ff);under.position.copy(ufo.localToWorld(new THREE.Vector3(0,-1,0)));
+ bladeMat.emissiveIntensity=p.blades??1;turbine.visible=g<.55&&p.blades!==0;
+ beam.visible=!!p.beam;
+ if(p.beam){ufo.updateMatrixWorld();const a=ufo.localToWorld(new THREE.Vector3(0,-.4,0)),b=V3(p.beam.to);
+  const L=a.distanceTo(b);beam.position.copy(a).lerp(b,.5);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),a.clone().sub(b).normalize());
+  beam.scale.set(p.beam.w||1,L,p.beam.w||1);beamMat.uniforms.k.value=p.beam.k??1;beamInner.material.uniforms.k.value=.55*(p.beam.k??1);
+  beamMat.uniforms.bot.value.set(p.beam.bot??0xd070ff);beamMat.uniforms.top.value.set(p.beam.top??0xf4eeff);beamMat.uniforms.fade.value=p.beam.fade??.22;
+  rings.forEach((r,i)=>{const t=p.beam.rings?.[i];r.visible=t!=null;if(t==null)return;
+   r.position.copy(a).lerp(b,t);
+   if(p.beam.ringMode==='ufo'){r.quaternion.setFromEuler(new THREE.Euler(Math.PI/2+(p.beam.ringTilt||0),0,p.beam.ringRoll||0));}
+   else r.quaternion.copy(beam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2-(p.beam.tilt||0)));
+   const rad=Math.max(1.45,(1.0+(3.6-1.0)*t)*(p.beam.ringR||1.03))*(p.beam.w||1);r.scale.set(rad,rad,1);r.material.opacity=.8*(p.beam.ringO?.[i]??1);});}
+ else rings.forEach(r=>r.visible=false);
+ pool.visible=!!(p.beam&&p.pool);if(pool.visible){pool.position.set(p.beam.to[0],0.01,p.beam.to[2]);pool.scale.set(p.pool[0],p.pool[1],1);pool.material.opacity=p.pool[2]??1;}
+ fig.visible=!!p.fig;if(p.fig){fig.position.set(...p.fig.pos);fig.scale.setScalar(p.fig.s||1);{const o=p.fig.o??1,bl=p.fig.blur??0;fig.children[0].material.opacity=o*(1-bl);fig.children[1].material.opacity=o*bl*.85;fig.children.forEach(m=>m.material.color.set(p.fig.col??0x100a22));}}
+ cam.fov=p.cam.fov||35;cam.position.set(...p.cam.pos);cam.up.set(0,1,0);cam.lookAt(...p.cam.at);cam.rotateZ((p.cam.roll||0)*Math.PI/180);cam.updateProjectionMatrix();
+ if(p.fig){fig.lookAt(cam.position);fig.rotateZ(p.fig.rz||0);}
+ R.toneMappingExposure=p.exp??1;hull.color.set(p.hull??0xb9b6d8);panels.visible=!!p.panels;
+ // --- element passes for compositing (After Effects export) ---
+ sky.visible=!p.pass;
+ if(p.pass){const P=p.pass;stars.visible=P==='stars'&&!!p.stars;ufo.visible=P==='saucer'&&ufo.visible;glow.visible=false;halo.visible=false;
+  planet.visible=P==='ground'&&planet.visible;field.visible=P==='ground'&&field.visible;beam.visible=false;rings.forEach(r=>r.visible=false);fig.visible=false;pool.visible=false;}
+ R.render(S,cam);return true;};
+// screen-space probe of the posed scene (pixels), for baking 2-D keyframes
+window.probe=p=>{window.pose(Object.assign({},p,{pass:undefined}));S.updateMatrixWorld(true);cam.updateMatrixWorld(true);
+ const pr=v=>{const n=v.clone().project(cam);return [(n.x+1)/2*W,(1-n.y)/2*H];};
+ const camR=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0);const out={};
+ const uo=p.ufo.o??1,g=(p.glow??0)*uo;
+ {const c=ufo.localToWorld(new THREE.Vector3(0,-.45,0));const rad=w=>{const a=pr(c),b=pr(c.clone().addScaledVector(camR,w/2));return Math.hypot(b[0]-a[0],b[1]-a[1]);};
+  out.glow={on:g>0.01,c:pr(c),r:rad(4.2*g*(p.glowS??1)),o:Math.min(1,g*g)};out.halo={on:g>0.01,c:pr(c),r:rad((p.halo??7)*Math.max(g,.4)),o:Math.min(1,uo),col:p.haloCol??'#ffffff'};}
+ out.beam={on:!!p.beam&&(p.beam.k??1)>0.01};
+ if(p.beam){const top=[],bot=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2;top.push(pr(beamOuter.localToWorld(new THREE.Vector3(Math.cos(a)*1.0,.5,Math.sin(a)*1.0))));bot.push(pr(beamOuter.localToWorld(new THREE.Vector3(Math.cos(a)*3.6,-.5,Math.sin(a)*3.6))));}
+  out.beam.top=top;out.beam.bot=bot;out.beam.k=p.beam.k??1;out.beam.tc=pr(beamOuter.localToWorld(new THREE.Vector3(0,.5,0)));out.beam.bc=pr(beamOuter.localToWorld(new THREE.Vector3(0,-.5,0)));
+  out.rings=rings.map(r=>{if(!r.visible)return null;const c=r.position.clone(),rad=r.scale.x;const X=new THREE.Vector3(1,0,0).applyQuaternion(r.quaternion),Y=new THREE.Vector3(0,1,0).applyQuaternion(r.quaternion);
+   return {c:pr(c),x:pr(c.clone().addScaledVector(X,rad)),y:pr(c.clone().addScaledVector(Y,rad)),o:r.material.opacity};});}
+ else out.rings=rings.map(()=>null);
+ out.pool=null;if(p.beam&&p.pool){const c=new THREE.Vector3(p.beam.to[0],.01,p.beam.to[2]);out.pool={c:pr(c),x:pr(c.clone().add(new THREE.Vector3(p.pool[0]/2,0,0))),y:pr(c.clone().add(new THREE.Vector3(0,0,p.pool[1]/2))),o:(p.pool[2]??1)*((p.beam.k??1)>0.01?1:0)};}
+ out.fig=null;if(p.fig){const c=fig.localToWorld(new THREE.Vector3(0,0,0)),u=fig.localToWorld(new THREE.Vector3(0,.625,0));out.fig={c:pr(c),up:pr(u),o:p.fig.o??1,blur:p.fig.blur??0,col:p.fig.col??'#100a22'};}
+ return out;};
+window.ready=true;
+</script></body></html>

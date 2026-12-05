@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head>
+<body style="margin:0;background:transparent">
+<script type="module">
+import * as THREE from 'three';
+// Jointed figure (1.8 units tall) posed like the reference abductee, rendered as a flat alpha silhouette.
+const W=512,H=640;
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setClearColor(0,0);document.body.append(R.domElement);
+const S=new THREE.Scene();const m=new THREE.MeshBasicMaterial({color:0xffffff});
+const cam=new THREE.OrthographicCamera(-1.05,1.05,1.3125,-1.3125,-10,10);cam.position.set(0,0,5);
+const root=new THREE.Group();S.add(root);
+// tapered limb between two points
+function limb(a,b,r0,r1){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);
+ const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L,24),m);g.add(c);
+ g.position.copy(A).lerp(B,.5);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());root.add(g);
+ for(const [p,r] of [[A,r0],[B,r1]]){const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);s.position.copy(p);root.add(s);}}
+function blob(p,s,rz=0){const e=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),m);e.position.set(...p);e.scale.set(...s);e.rotation.z=rz;root.add(e);}
+window.build=(P)=>{root.clear();
+ const deg=Math.PI/180, pt=(o,len,ang)=>[o[0]+Math.cos(ang*deg)*len,o[1]+Math.sin(ang*deg)*len,0];
+ blob([0,1.62,0],[.088,.108,.1]);blob([0,1.555,0],[.06,.05,.08]);                 // head
+ limb([0,1.42,0],[0,1.54,0],.072,.064);           // neck
+ {const sh=new THREE.Shape();                      // torso outline: broad shoulders, jacket, waist, hips
+  sh.moveTo(-.07,1.47);sh.quadraticCurveTo(-.2,1.46,-.235,1.4);sh.quadraticCurveTo(-.225,1.22,-.17,1.1);sh.quadraticCurveTo(-.16,1.02,-.185,.95);
+  sh.quadraticCurveTo(0,.9,.185,.95);sh.quadraticCurveTo(.16,1.02,.17,1.1);sh.quadraticCurveTo(.225,1.22,.235,1.4);sh.quadraticCurveTo(.2,1.46,.07,1.47);sh.closePath();
+  root.add(new THREE.Mesh(new THREE.ShapeGeometry(sh,24),m));}
+ const shL=[-.2,1.39,0],shR=[.2,1.39,0];
+ const elL=pt(shL,.31,180-P.armL),haL=pt(elL,.29,180-P.armL-P.elbL),elR=pt(shR,.31,P.armR),haR=pt(elR,.29,P.armR+P.elbR);
+ limb(shL,elL,.064,.05);limb(elL,haL,.05,.038);blob(pt(haL,.06,180-P.armL-P.elbL),[.05,.035,.03],(180-P.armL-P.elbL)*deg);
+ limb(shR,elR,.064,.05);limb(elR,haR,.05,.038);blob(pt(haR,.06,P.armR+P.elbR),[.05,.035,.03],(P.armR+P.elbR)*deg);
+ const hpL=[-.1,.97,0],hpR=[.1,.97,0];
+ const knL=pt(hpL,.45,-90-P.legL),ftL=pt(knL,.43,-90-P.legL+P.kneeL),knR=pt(hpR,.45,-90+P.legR),ftR=pt(knR,.43,-90+P.legR-P.kneeR);
+ limb(hpL,knL,.095,.068);limb(knL,ftL,.066,.05);limb(ftL,pt(ftL,.17,-90-P.legL+P.kneeL+P.footL),.045,.035);
+ limb(hpR,knR,.095,.068);limb(knR,ftR,.066,.05);limb(ftR,pt(ftR,.17,-90+P.legR-P.kneeR-P.footR),.045,.035);
+ root.position.y=-.95;R.render(S,cam);return true;};
+window.ready=true;
+</script></body></html>
