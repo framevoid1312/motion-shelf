@@ -264,6 +264,61 @@
   }
  },
  {
+  "kind": "blender to seedance",
+  "name": "cc-blender-skill (30 skills)",
+  "what": "Claude drives Blender",
+  "tags": [
+   "RobLe3/cc-blender-skill"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/RobLe3/cc-blender-skill"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Blender MCP Ultra (223 tools)",
+  "what": "Claude drives Blender",
+  "tags": [
+   "carlosh7/blender-mcp"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/carlosh7/blender-mcp"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "claude-blender",
+  "what": "Claude drives Blender",
+  "tags": [
+   "minihellboy/claude-blender"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/minihellboy/claude-blender"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "blender-mcp skill",
+  "what": "Claude drives Blender",
+  "tags": [
+   "vladmdgolam/agent-skills"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/vladmdgolam/agent-skills"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Headless Blender MCP",
+  "what": "Claude drives Blender",
+  "tags": [
+   "sandraschi/blender-mcp"
+  ],
+  "links": {
+   "On GitHub": "https://github.com/sandraschi/blender-mcp"
+  }
+ },
+ {
   "kind": "ui motion",
   "name": "Thinking sphere",
   "what": "A dot sphere that breathes while the AI thinks, then bursts into the answer. Drag to spin it.",
