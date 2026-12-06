@@ -319,6 +319,18 @@
   }
  },
  {
+  "kind": "blender to seedance",
+  "name": "Polyfork",
+  "what": "3,868 free low-poly 3D models, many with IK walk and reach rigs, as GLB, FBX, USDZ and a three.js ES module. Stand-ins for a Blender or three.js blockout before Seedance.",
+  "tags": [
+   "Free · commercial use",
+   "GLB · FBX · USDZ"
+  ],
+  "links": {
+   "Site": "https://polyfork.dev/assets"
+  }
+ },
+ {
   "kind": "ui motion",
   "name": "Thinking sphere",
   "what": "A dot sphere that breathes while the AI thinks, then bursts into the answer. Drag to spin it.",
