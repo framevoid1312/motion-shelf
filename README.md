@@ -2072,6 +2072,7 @@ The full data is in [`posts.json`](posts.json).
 Films made the same way, with the exact prompt and full source to rebuild them, for anyone who wants to try the method.
 
 <table><tr>
+<td width="9%" valign="top"><a href="phil/seedance-tesseract-clone"><img src="phil/seedance-tesseract-clone/poster.jpg" width="100%" alt=""></a><br><b><a href="phil/seedance-tesseract-clone">Seedance × Tesseract · motion clone</a></b><br><sub>8 Dec 2026 · utilitarian motion design · motion clone · HTML layers</sub></td>
 <td width="9%" valign="top"><a href="phil/ufo-abduction"><img src="phil/ufo-abduction/poster.jpg" width="100%" alt=""></a><br><b><a href="phil/ufo-abduction">UFO abduction</a></b><br><sub>5 Dec 2026 · motion clone · three.js · After Effects</sub></td>
 <td width="9%" valign="top"><a href="phil/adobe-intro-clone"><img src="phil/adobe-intro-clone/poster.jpg" width="100%" alt=""></a><br><b><a href="phil/adobe-intro-clone">Adobe intro · motion clone</a></b><br><sub>3 Dec 2026 · motion clone · canvas · After Effects</sub></td>
 <td width="9%" valign="top"><a href="phil/universe-sting"><img src="phil/universe-sting/poster.jpg" width="100%" alt=""></a><br><b><a href="phil/universe-sting">UNIVERSE 89 → 26</a></b><br><sub>16 Nov 2026 · motion clone · Blender · After Effects</sub></td>
