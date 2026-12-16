@@ -3860,5 +3860,78 @@
   "links": {
    "Source": "https://github.com/heygen-com/hyperframes/tree/main/registry/blocks/carousel-orbit-3"
   }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Blender Procedural Animation",
+  "what": "Ten skills where a small team of agents builds, animates, reviews and delivers a short Blender film in Python.",
+  "tags": [
+   "MIT",
+   "Blender"
+  ],
+  "links": {
+   "GitHub": "https://github.com/remi-kailli/blender-procedural-animation-skill"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Blender Agent Skills (8)",
+  "what": "Eight skills for one Blender scene, from blockout to final render. Tested in Codex.",
+  "tags": [
+   "MIT",
+   "Blender"
+  ],
+  "links": {
+   "GitHub": "https://github.com/digitalkeed/blender-agent-skills"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Rust Blender MCP",
+  "what": "A Blender MCP bridge in Rust: 21 typed tools, undoable changes with scene diffs, background renders.",
+  "tags": [
+   "Apache-2.0",
+   "MCP"
+  ],
+  "links": {
+   "GitHub": "https://github.com/EL4CTEO/rust-blender-mcp"
+  }
+ },
+ {
+  "kind": "skill repo",
+  "name": "Splat Walkthrough",
+  "what": "Turns a Gaussian-splat scan of a real place into a handheld-looking walk-through video.",
+  "tags": [
+   "Apache-2.0",
+   "Remotion",
+   "HyperFrames"
+  ],
+  "links": {
+   "GitHub": "https://github.com/michaelrubloff/splat-walkthrough"
+  }
+ },
+ {
+  "kind": "skill repo",
+  "name": "After Effects Agent Skill",
+  "what": "66 scripts that let a coding agent edit, search and preview inside After Effects.",
+  "tags": [
+   "Apache-2.0",
+   "After Effects"
+  ],
+  "links": {
+   "GitHub": "https://github.com/aedev-tools/adobe-agent-skills"
+  }
+ },
+ {
+  "kind": "blender to seedance",
+  "name": "Casa de Llum (Sagrada Família film)",
+  "what": "A two-minute Blender film with every scene, the code and the research. No licence, study only.",
+  "tags": [
+   "guide",
+   "Blender"
+  ],
+  "links": {
+   "GitHub": "https://github.com/krishnerkar/sagrada-familia"
+  }
  }
 ]
