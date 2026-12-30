@@ -63,7 +63,7 @@ figure{margin:0;display:flex;flex-direction:column;gap:12px}
       <dt>Original poster</dt><dd>Y&amp;R Milan for Barilla, December 2010</dd>
     </dl>
   </div>
-  <video id="film" src="film.mp4" poster="film_poster.jpg" controls loop muted playsinline preload="metadata" aria-label="The finished 12-second spaghetti firework film, without sound"></video>
+  <video id="film" src="film.mp4?v=2" poster="film_poster.jpg" controls loop muted playsinline preload="metadata" aria-label="The finished 12-second spaghetti firework film, without sound"></video>
 </header>
 
 <style>
@@ -81,7 +81,7 @@ figure{margin:0;display:flex;flex-direction:column;gap:12px}
   <p>The first firework tells the joke. The second one builds the poster piece by piece, then clears the sky for the logo. Pick a moment to jump to it in the film.</p>
   <div class="beats" id="beats">
     <button type="button" data-t="0.3"><img src="beat_020.jpg" alt="" width="320" height="453"><span><b>0 s</b> A fusilli takes off</span></button>
-    <button type="button" data-t="1"><img src="beat_033.jpg" alt="" width="320" height="453"><span><b>1 s</b> It bursts into spaghetti</span></button>
+    <button type="button" data-t="1"><img src="beat_033.jpg?v=2" alt="" width="320" height="453"><span><b>1 s</b> It bursts into spaghetti</span></button>
     <button type="button" data-t="2.2"><img src="beat_078.jpg" alt="" width="320" height="453"><span><b>2.6 s</b> The poster's exact pose</span></button>
     <button type="button" data-t="3.1"><img src="beat_106.jpg" alt="" width="320" height="453"><span><b>3.5 s</b> Everything closes off</span></button>
     <button type="button" data-t="4.1"><img src="beat_140.jpg" alt="" width="320" height="453"><span><b>4.6 s</b> A second one, through the text</span></button>
@@ -241,7 +241,7 @@ figure{margin:0;display:flex;flex-direction:column;gap:12px}
     if(sheet.complete&&sheet.naturalWidth)x.drawImage(sheet,(i%8)*C,Math.floor(i/8)*C,C,C,0,0,840,840);
     var t=i<15?'The fusilli climbs':i<20?'It bursts':i<36?'The spaghetti keeps growing':i<43?"Fully open, the poster's pose":i<61?'Closing off, from the centre out':'Gone';
     $('where').textContent=t}
-  sheet.onload=draw;sheet.src='scrub.jpg';f.addEventListener('input',draw);
+  sheet.onload=draw;sheet.src='scrub.jpg?v=2';f.addEventListener('input',draw);
   var from=null;
   c.addEventListener('pointerdown',function(e){from=[e.clientX,+f.value];c.setPointerCapture(e.pointerId)});
   c.addEventListener('pointermove',function(e){if(!from)return;f.value=from[1]+Math.round((e.clientX-from[0])/c.clientWidth*62);draw()});
