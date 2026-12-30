@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More spaghetti. Less upsetti. | A case study</title>
+<meta name="description" content="In 2010, Barilla turned dry spaghetti into a New Year's firework on a poster. I wanted to see it go off.">
+<meta property="og:title" content="More spaghetti. Less upsetti.">
+<meta property="og:description" content="In 2010, Barilla turned dry spaghetti into a New Year's firework on a poster. I wanted to see it go off.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://framevoid1312.github.io/motion-shelf/phil/spaghetti-firework/">
+<meta property="og:image" content="https://framevoid1312.github.io/motion-shelf/phil/spaghetti-firework/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="beat_078.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* One world, taken from the film: its night blue and its pasta tones. Single theme by choice.
+   Layout: the film leads, then alternating picture and text; two pictures can be played with. */
+:root{--sky:#010f81;--deep:#00063e;--night:#000217;--pasta:#fdac3c;--pale:#fede62;--ink:#f5f2e9;--soft:#b7badb;--rule:rgba(255,255,255,.16);
+--display:"Poppins","Avenir Next","Century Gothic",sans-serif;--body:"Work Sans","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font:400 18px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px) 80px;display:flex;flex-direction:column;gap:clamp(80px,11vw,144px)}
+h1,h2{font-family:var(--display);font-weight:300;text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:clamp(30px,4.6vw,54px);letter-spacing:-.01em}
+p{margin:0;max-width:60ch}
+img,video,svg{display:block;max-width:100%;height:auto}
+section,.text{display:flex;flex-direction:column;gap:22px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
+.note{font-size:15px;color:var(--soft)}
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+:focus-visible{outline:2px solid var(--pale);outline-offset:3px}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero{padding-top:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(46px,7.6vw,104px);letter-spacing:-.03em;line-height:.98}
+.hero h1 b{font-weight:300;color:var(--pasta)}
+.hero .text{gap:28px}
+.lede{font-size:clamp(19px,2vw,23px);line-height:1.5;max-width:32ch}
+.hero video{width:100%;aspect-ratio:1086/1536;background:var(--deep)}
+.facts{margin:0;padding:18px 0 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:15px}
+.facts dt{color:var(--soft)}.facts dd{margin:0}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero">
+  <div class="text">
+    <h1>More spaghetti. <b>Less upsetti.</b></h1>
+    <p class="lede">In 2010, Barilla turned dry spaghetti into a New Year's firework on a poster. I wanted to see it go off.</p>
+    <dl class="facts">
+      <dt>Film by</dt><dd>Orestis, motion designer, Greece</dd>
+      <dt>Length</dt><dd>12 seconds, in the poster's own proportions</dd>
+      <dt>Made in</dt><dd>Blender</dd>
+      <dt>Original poster</dt><dd>Y&amp;R Milan for Barilla, December 2010</dd>
+    </dl>
+  </div>
+  <video id="film" src="film.mp4" poster="film_poster.jpg" controls loop muted playsinline preload="metadata" aria-label="The finished 12-second spaghetti firework film, without sound"></video>
+</header>
+
+<style>
+.beats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.beats button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.35;color:var(--soft)}
+.beats img{width:100%;border-bottom:3px solid transparent;transition:border-color .2s}
+.beats button:hover img,.beats button.on img{border-color:var(--pasta)}
+.beats button:hover,.beats button.on{color:var(--ink)}
+.beats button:focus-visible{outline:2px solid var(--pale);outline-offset:3px}
+.beats b{font-weight:600;color:var(--pale);font-variant-numeric:tabular-nums}
+@media (max-width:820px){.beats{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 10px}}
+</style>
+<section>
+  <h2>Two fireworks, one joke, one poster</h2>
+  <p>The first firework tells the joke. The second one builds the poster piece by piece, then clears the sky for the logo. Pick a moment to jump to it in the film.</p>
+  <div class="beats" id="beats">
+    <button type="button" data-t="0.3"><img src="beat_020.jpg" alt="" width="320" height="453"><span><b>0 s</b> A fusilli takes off</span></button>
+    <button type="button" data-t="1"><img src="beat_033.jpg" alt="" width="320" height="453"><span><b>1 s</b> It bursts into spaghetti</span></button>
+    <button type="button" data-t="2.2"><img src="beat_078.jpg" alt="" width="320" height="453"><span><b>2.6 s</b> The poster's exact pose</span></button>
+    <button type="button" data-t="3.1"><img src="beat_106.jpg" alt="" width="320" height="453"><span><b>3.5 s</b> Everything closes off</span></button>
+    <button type="button" data-t="4.1"><img src="beat_140.jpg" alt="" width="320" height="453"><span><b>4.6 s</b> A second one, through the text</span></button>
+    <button type="button" data-t="5.5"><img src="beat_190.jpg" alt="" width="320" height="453"><span><b>6 s</b> The sticker lands</span></button>
+    <button type="button" data-t="6.9"><img src="beat_250.jpg" alt="" width="320" height="453"><span><b>8 s</b> The line is written</span></button>
+    <button type="button" data-t="10.6"><img src="beat_363.jpg" alt="" width="320" height="453"><span><b>12 s</b> Only the message stays</span></button>
+  </div>
+</section>
+
+<style>
+.cmp{position:relative;touch-action:pan-y;--x:50%}
+.cmp img{width:100%}
+.cmp .top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--pale);pointer-events:none}
+.cmp i::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--pale);box-shadow:0 2px 14px rgba(0,0,0,.5)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp:focus-within{outline:2px solid var(--pale);outline-offset:4px}
+.cmp span{position:absolute;bottom:14px;font-size:15px;font-weight:600;background:var(--night);padding:4px 10px;pointer-events:none}
+.cmp .l{left:14px}.cmp .r{right:14px}
+</style>
+<section>
+  <h2>Drag across. Left is print, right is film.</h2>
+  <figure>
+    <div class="cmp" id="cmp">
+      <img src="compare_film.jpg" width="1200" height="1111" alt="The film at 2.6 seconds: an orange spaghetti firework on deep blue">
+      <img class="top" src="compare_poster.jpg" width="1200" height="1111" alt="The same area of the original 2010 poster, with the spaghetti ends in the same places">
+      <i></i><span class="l">2010 poster</span><span class="r">Film</span>
+      <input id="cmpr" type="range" min="0" max="100" value="50" aria-label="Compare the poster with the film">
+    </div>
+    <figcaption class="note">The strand ends match. A few strands near the centre bend differently.</figcaption>
+  </figure>
+</section>
+
+<style>
+.dots{background:radial-gradient(circle at 50% 50%,var(--sky),var(--deep) 75%)}
+.dots circle{fill:var(--pale)}
+</style>
+<section class="two">
+  <div class="text">
+    <h2>122 strands. Yes, I had them counted.</h2>
+    <p>The first attempt scattered spaghetti at random. It looked like a firework, just not this one. I wanted the exact number.</p>
+    <p>So every bright tip on the poster was found and marked. A tip near the edge is a strand lying flat. A tip near the middle is a strand pointing straight at you. Working back from that put each of the 122 strands into 3D, with its end where the poster has it.</p>
+    <p>And if you look closely at the poster, not one strand is completely straight. So none of mine are either.</p>
+  </div>
+  <figure>
+    <svg class="dots" viewBox="60 60 1340 1340" role="img" aria-label="122 dots marking the end of every spaghetti strand found on the poster"><circle cx="738" cy="129" r="9"/><circle cx="889" cy="169" r="9"/><circle cx="707" cy="187" r="9"/><circle cx="811" cy="187" r="9"/><circle cx="917" cy="201" r="9"/><circle cx="636" cy="199" r="9"/><circle cx="571" cy="207" r="9"/><circle cx="681" cy="217" r="9"/><circle cx="490" cy="221" r="9"/><circle cx="825" cy="231" r="9"/><circle cx="943" cy="229" r="9"/><circle cx="541" cy="237" r="9"/><circle cx="1025" cy="255" r="9"/><circle cx="661" cy="264" r="9"/><circle cx="917" cy="264" r="9"/><circle cx="405" cy="274" r="9"/><circle cx="1129" cy="278" r="9"/><circle cx="992" cy="287" r="9"/><circle cx="523" cy="295" r="9"/><circle cx="438" cy="309" r="9"/><circle cx="772" cy="319" r="9"/><circle cx="292" cy="322" r="9"/><circle cx="953" cy="333" r="9"/><circle cx="406" cy="352" r="9"/><circle cx="453" cy="370" r="9"/><circle cx="468" cy="386" r="9"/><circle cx="1016" cy="392" r="9"/><circle cx="666" cy="402" r="9"/><circle cx="294" cy="399" r="9"/><circle cx="1200" cy="403" r="9"/><circle cx="1128" cy="407" r="9"/><circle cx="1169" cy="437" r="9"/><circle cx="550" cy="442" r="9"/><circle cx="288" cy="437" r="9"/><circle cx="815" cy="456" r="9"/><circle cx="412" cy="496" r="9"/><circle cx="355" cy="503" r="9"/><circle cx="241" cy="508" r="9"/><circle cx="286" cy="508" r="9"/><circle cx="1134" cy="525" r="9"/><circle cx="1026" cy="525" r="9"/><circle cx="203" cy="525" r="9"/><circle cx="1221" cy="539" r="9"/><circle cx="1194" cy="561" r="9"/><circle cx="551" cy="564" r="9"/><circle cx="695" cy="591" r="9"/><circle cx="1317" cy="605" r="9"/><circle cx="1027" cy="608" r="9"/><circle cx="248" cy="614" r="9"/><circle cx="968" cy="640" r="9"/><circle cx="1261" cy="639" r="9"/><circle cx="535" cy="643" r="9"/><circle cx="840" cy="655" r="9"/><circle cx="126" cy="658" r="9"/><circle cx="1272" cy="669" r="9"/><circle cx="186" cy="675" r="9"/><circle cx="158" cy="681" r="9"/><circle cx="435" cy="697" r="9"/><circle cx="1199" cy="711" r="9"/><circle cx="263" cy="723" r="9"/><circle cx="559" cy="749" r="9"/><circle cx="692" cy="749" r="9"/><circle cx="1001" cy="765" r="9"/><circle cx="837" cy="778" r="9"/><circle cx="1149" cy="779" r="9"/><circle cx="1304" cy="786" r="9"/><circle cx="188" cy="787" r="9"/><circle cx="349" cy="790" r="9"/><circle cx="1064" cy="795" r="9"/><circle cx="1234" cy="797" r="9"/><circle cx="1327" cy="816" r="9"/><circle cx="134" cy="818" r="9"/><circle cx="714" cy="829" r="9"/><circle cx="1286" cy="837" r="9"/><circle cx="191" cy="851" r="9"/><circle cx="969" cy="879" r="9"/><circle cx="610" cy="896" r="9"/><circle cx="1161" cy="897" r="9"/><circle cx="1271" cy="893" r="9"/><circle cx="474" cy="929" r="9"/><circle cx="326" cy="932" r="9"/><circle cx="1214" cy="933" r="9"/><circle cx="876" cy="941" r="9"/><circle cx="197" cy="951" r="9"/><circle cx="226" cy="965" r="9"/><circle cx="1084" cy="985" r="9"/><circle cx="1181" cy="986" r="9"/><circle cx="332" cy="1001" r="9"/><circle cx="808" cy="1014" r="9"/><circle cx="929" cy="1030" r="9"/><circle cx="355" cy="1031" r="9"/><circle cx="1118" cy="1034" r="9"/><circle cx="679" cy="1043" r="9"/><circle cx="193" cy="1046" r="9"/><circle cx="275" cy="1056" r="9"/><circle cx="1195" cy="1051" r="9"/><circle cx="1146" cy="1093" r="9"/><circle cx="496" cy="1103" r="9"/><circle cx="289" cy="1106" r="9"/><circle cx="741" cy="1122" r="9"/><circle cx="1197" cy="1117" r="9"/><circle cx="1098" cy="1127" r="9"/><circle cx="586" cy="1157" r="9"/><circle cx="392" cy="1160" r="9"/><circle cx="459" cy="1193" r="9"/><circle cx="839" cy="1197" r="9"/><circle cx="927" cy="1201" r="9"/><circle cx="660" cy="1211" r="9"/><circle cx="1052" cy="1209" r="9"/><circle cx="1000" cy="1225" r="9"/><circle cx="399" cy="1221" r="9"/><circle cx="494" cy="1225" r="9"/><circle cx="838" cy="1238" r="9"/><circle cx="364" cy="1248" r="9"/><circle cx="353" cy="1269" r="9"/><circle cx="601" cy="1264" r="9"/><circle cx="507" cy="1270" r="9"/><circle cx="816" cy="1275" r="9"/><circle cx="663" cy="1275" r="9"/><circle cx="670" cy="1306" r="9"/><circle cx="707" cy="1272" r="9"/><circle cx="908" cy="1321" r="9"/></svg>
+    <figcaption class="note">The poster, reduced to the points it was rebuilt from.</figcaption>
+  </figure>
+</section>
+
+<style>
+.scrub{display:flex;flex-direction:column;gap:16px}
+.scrub canvas{width:100%;aspect-ratio:1;display:block;background:var(--deep);cursor:ew-resize;touch-action:pan-y}
+.scrub input{width:100%;accent-color:var(--pasta);height:32px;margin:0}
+.scrub output{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+</style>
+<section class="two">
+  <div class="scrub">
+    <canvas id="boom" width="840" height="840" role="img" aria-label="The first firework, controlled by the slider below"></canvas>
+    <input id="fuse" type="range" min="0" max="62" value="38" aria-label="Move through the explosion">
+    <output id="where" for="fuse">Fully open, the poster's pose</output>
+  </div>
+  <div class="text">
+    <h2>Light it yourself</h2>
+    <p>Drag the slider, or the picture. Each strand draws itself on from the centre, reaches full length, then disappears from the centre outwards until only the tips are left.</p>
+    <p>I borrowed this from After Effects, where you can draw a line on and off like a pen stroke. I wanted to do the same thing with pasta.</p>
+    <p>The burst covers most of its length in five frames, then slows right down. That contrast is what makes it feel like an explosion.</p>
+  </div>
+</section>
+
+<style>
+.col{border-collapse:collapse;width:100%;font-size:16px}
+.col th{font-weight:600;font-size:14px;color:var(--soft);text-align:left;padding:0 12px 10px 0}
+.col td{padding:7px 12px 7px 0;border-top:1px solid var(--rule);white-space:nowrap;font-variant-numeric:tabular-nums}
+.col td:first-child{white-space:normal}
+.col s{display:inline-block;width:26px;height:26px;margin-right:9px;vertical-align:-8px}
+@media (max-width:480px){.col{font-size:14px}.col s{width:16px;height:16px;margin-right:6px;vertical-align:-3px}}
+</style>
+<section class="two">
+  <div class="text">
+    <h2>Your eye lies about orange</h2>
+    <p>The colours were similar to the poster, but not the same, and I couldn't unsee it. Measuring them settled it. The spaghetti stays orange right up to the cut, and only the flat end is pale yellow.</p>
+    <table class="col">
+      <thead><tr><th>Along the strand</th><th>Poster</th><th>Film</th></tr></thead>
+      <tbody>
+        <tr><td>Cut end</td><td><s style="background:#FEDE62"></s>FEDE62</td><td><s style="background:#FDDD61"></s>FDDD61</td></tr>
+        <tr><td>Just behind it</td><td><s style="background:#FDC64A"></s>FDC64A</td><td><s style="background:#FAC349"></s>FAC349</td></tr>
+        <tr><td>Body</td><td><s style="background:#FDAC3C"></s>FDAC3C</td><td><s style="background:#F8AA3B"></s>F8AA3B</td></tr>
+        <tr><td>Towards the centre</td><td><s style="background:#DF8739"></s>DF8739</td><td><s style="background:#DC8539"></s>DC8539</td></tr>
+        <tr><td>Into the dark</td><td><s style="background:#B0683D"></s>B0683D</td><td><s style="background:#AF663C"></s>AF663C</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <img src="tips.jpg" width="1250" height="1000" alt="Close-up of the film's spaghetti: orange strands with flat, sharp, pale yellow ends">
+</section>
+
+<style>
+.wide img{width:100%}
+.wide.two{align-items:start}
+</style>
+<section class="wide">
+  <div class="two wide">
+    <h2>A fusilli makes a better rocket</h2>
+    <p>The first launch was a plain strand. I swapped it for a fusilli that spins on its own axis, like a screw going up. It turns faster as it climbs, and it's still moving when the spaghetti bursts out around it.</p>
+  </div>
+  <img src="fusilli.jpg" width="2442" height="840" alt="Four moments of the fusilli turning on its own axis as it climbs">
+</section>
+
+<section class="wide">
+  <div class="two wide">
+    <h2>The ending belongs to the poster</h2>
+    <p>I added the joke, but the last word goes to the print. "Happy New Year", the logo and the handwriting are lifted from it, not redrawn. The logo lands like a sticker, folded over, then pressed flat. The line underneath appears stroke by stroke, in the order a hand would write it.</p>
+  </div>
+  <img src="sticker.jpg" width="1904" height="310" alt="The Barilla logo unrolling like a sticker, in four steps">
+  <img src="writing.jpg" width="876" height="648" alt="The choice of Italy, being handwritten in three steps" style="max-width:876px">
+</section>
+
+<style>
+.first img{width:100%}
+</style>
+<section class="first">
+  <h2>Where it started</h2>
+  <figure>
+    <img src="clay.jpg" width="1600" height="445" alt="The first grey 3D model of the burst, seen from four sides">
+    <figcaption class="note">The first grey model, from four sides, with the strands still placed at random.</figcaption>
+  </figure>
+</section>
+
+<style>
+.credits{border-top:1px solid var(--rule);padding-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;font-size:16px;color:var(--soft)}
+.credits strong{color:var(--ink);font-weight:600}
+@media (max-width:620px){.credits{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="credits">
+  <p><strong>Original poster</strong><br>Barilla, "Happy New Year", 2010. Y&amp;R Milan. Creative director Vicky Gitto, art director Marco Panareo, copywriter Paolo Pollo, image by RumbleFish.</p>
+  <p><strong>This film</strong><br>Directed by Orestis, December 2026. Built in Blender with Claude. A case study, not made for or with Barilla.</p>
+</footer>
+
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  // film chapters
+  var film=$('film'),bt=[].slice.call(document.querySelectorAll('#beats button'));
+  bt.forEach(function(b){b.addEventListener('click',function(){
+    film.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+    var go=function(){film.currentTime=+b.dataset.t;var p=film.play();if(p)p.catch(function(){})};
+    if(film.readyState>0)go();else{film.addEventListener('loadedmetadata',go,{once:true});film.load()}
+  })});
+  film.addEventListener('timeupdate',function(){var k=-1;bt.forEach(function(b,i){if(film.currentTime>=+b.dataset.t-.05)k=i});
+    bt.forEach(function(b,i){b.classList.toggle('on',i===k&&film.currentTime>0)})});
+  // poster / film
+  $('cmpr').addEventListener('input',function(){$('cmp').style.setProperty('--x',this.value+'%')});
+  // the burst, one cell per two film frames
+  var c=$('boom'),x=c.getContext('2d'),f=$('fuse'),sheet=new Image(),C=420;
+  function draw(){var i=+f.value;
+    if(sheet.complete&&sheet.naturalWidth)x.drawImage(sheet,(i%8)*C,Math.floor(i/8)*C,C,C,0,0,840,840);
+    var t=i<15?'The fusilli climbs':i<20?'It bursts':i<36?'The spaghetti keeps growing':i<43?"Fully open, the poster's pose":i<61?'Closing off, from the centre out':'Gone';
+    $('where').textContent=t}
+  sheet.onload=draw;sheet.src='scrub.jpg';f.addEventListener('input',draw);
+  var from=null;
+  c.addEventListener('pointerdown',function(e){from=[e.clientX,+f.value];c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',function(e){if(!from)return;f.value=from[1]+Math.round((e.clientX-from[0])/c.clientWidth*62);draw()});
+  ['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){from=null})});
+})();
+</script>
+</body>
+</html>
