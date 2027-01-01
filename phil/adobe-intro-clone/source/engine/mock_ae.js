@@ -42,7 +42,7 @@ class Layer extends Prop {
   setTrackMatte(l, t) { const i = this.comp._layers.indexOf(l), j = this.comp._layers.indexOf(this); if (i < 0) fail('matte not in comp'); this.matte = l; }
 }
 class Comp { constructor(n, w, h, pa, d, f) { if (!(d > 0)) fail('comp duration ' + d); this.name = n; this.duration = d; this.width = w; this._layers = []; const self = this;
-  this.layers = { addShape: () => self._add(new Layer(self, 'shape')), addNull: () => self._add(new Layer(self, 'null')), add: (it) => self._add(new Layer(self, 'av')) }; }
+  this.layers = { addSolid: () => self._add(new Layer(self, 'solid')), addShape: () => self._add(new Layer(self, 'shape')), addNull: () => self._add(new Layer(self, 'null')), add: (it) => self._add(new Layer(self, 'av')) }; }
   _add(l) { this._layers.unshift(l); return l; } openInViewer() {} }
 let ncomps = 0;
 const app = { project: { items: { addFolder: () => ({}), addComp: (...a) => { ncomps++; return new Comp(...a); } }, importFile: () => ({ width: 1074 }), save: () => {} },

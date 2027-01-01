@@ -125,6 +125,7 @@ var MODES = { screen: BlendingMode.SCREEN, add: BlendingMode.ADD };
 function buildComp(C, folder, texFolder) {
     var comp = app.project.items.addComp(C.name, D.W, D.H, 1, C.dur, D.fps);
     comp.parentFolder = folder; comp.bgColor = [0, 0, 0];
+    var bgs = comp.layers.addSolid([0, 0, 0], 'black background', D.W, D.H, 1, C.dur); bgs.locked = true;
     var byId = {}, i;
     for (i = 0; i < C.layers.length; i++) {
         var L = C.layers[i], lay, tl = null;
@@ -146,6 +147,8 @@ function buildComp(C, folder, texFolder) {
             tg.property('ADBE Anchor Point').setValue([0, 0]);
             tg.property('ADBE Position').setValue([L.tex.x0, L.tex.y0]);
             tg.property('ADBE Scale').setValue([L.tex.sx, L.tex.sy]);
+            tg.property('ADBE Rotate Z').setValue(0);      // parenting adds a compensating rotation; the texture must sit flat in the shape's space
+            if (tg.property('ADBE Opacity').numKeys === 0) tg.property('ADBE Opacity').setValue(100);
             timing(tl, L, C.dur);
             if (typeof tl.setTrackMatte === 'function') tl.setTrackMatte(lay, TrackMatteType.ALPHA);
             else tl.trackMatteType = TrackMatteType.ALPHA;
